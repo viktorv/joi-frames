@@ -1,4 +1,4 @@
-/* Joi Frames for Lampa — 1.1.1
+/* Joi Frames for Lampa — 1.1.2
  * Uses Lampa's existing TMDB integration. No separate key, analytics or accounts.
  */
 (function () {
@@ -10,7 +10,7 @@
     var $ = window.jQuery;
     var L = window.Lampa;
     var PAGE = 18;
-    var VERSION = '1.1.1';
+    var VERSION = '1.1.2';
     var cache = {};
     var cacheKeys = [];
     var current = null;
@@ -324,7 +324,7 @@
             '.joi-frames-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.7em;flex-wrap:wrap;margin:0 0 .7em;}',
             '.joi-frames-name{font-size:1.13em;font-weight:600;min-width:0;overflow-wrap:break-word;}',
             '.joi-frames-meta,.joi-frames-page{font-size:.77em;opacity:.72;}',
-            '.joi-frames-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75em;}',
+            '.joi-frames-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7em;height:72vh;max-height:72vh;overflow-y:auto;align-content:start;overscroll-behavior:contain;}',
             '.joi-frames-thumb{position:relative;background:#181818;border-radius:.45em;overflow:hidden;outline:0;box-shadow:0 0 0 .12em transparent;min-width:0;cursor:pointer;}',
             '.joi-frames-thumb:before{content:"";display:block;padding-top:56.25%;}',
             '.joi-frames-thumb img{position:absolute;top:0;left:0;right:0;bottom:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;}',
