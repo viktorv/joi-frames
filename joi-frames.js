@@ -1,4 +1,4 @@
-/* Joi Frames for Lampa — 1.0.0
+/* Joi Frames for Lampa — 1.1.0
  * Uses Lampa's existing TMDB integration. No separate key, analytics or accounts.
  */
 (function () {
@@ -93,6 +93,7 @@
     }
     function close(s) {
         if (current !== s) return;
+        removeViewer(s);
         s.closed = true;
         current = null;
         if (s.request) { try { s.request.clear(); } catch (_) {} }
@@ -113,6 +114,8 @@
         setRoot(s, root);
     }
     function showGallery(s, index) {
+        if (!alive(s)) return;
+        removeViewer(s);
         s.mode = 'gallery';
         var count = s.frames.length;
         var pages = Math.ceil(count / PAGE);
@@ -144,41 +147,110 @@
         if (pages > 1) root.append($('<div class="joi-frames-page"></div>').text((page+1) + ' / ' + pages));
         setRoot(s, root, focus);
     }
+    function removeViewer(s) {
+        var v = s.viewer;
+        if (!v) return;
+        s.viewer = null;
+        clearTimeout(v.timer);
+        if (v.observer) v.observer.disconnect();
+        if (v.key) document.removeEventListener('keydown', v.key, true);
+        if (v.controller) Object.keys(v.handlers).forEach(function (key) {
+            if (v.controller[key] === v.handlers[key]) {
+                if (typeof v.saved[key] === 'undefined') delete v.controller[key];
+                else v.controller[key] = v.saved[key];
+            }
+        });
+        v.root.remove();
+    }
+    function revealHUD(v) {
+        clearTimeout(v.timer);
+        v.root.removeClass('joi-frames-hud-hidden');
+        v.timer = setTimeout(function () { v.root.addClass('joi-frames-hud-hidden'); }, 3500);
+    }
+    function viewerButton(text, fn) {
+        return $('<button type="button" class="joi-frames-view-button"></button>').text(text).on('click', function (e) {
+            e.preventDefault(); e.stopPropagation(); fn();
+        });
+    }
     function showViewer(s, index) {
         if (!alive(s)) return;
         s.mode = 'viewer';
         s.index = index;
         var count = s.frames.length;
-        var root = base(s, (index+1) + ' / ' + count + ' · TMDB');
+        var v = s.viewer;
+        if (!v) {
+            // Keep Lampa's own modal/controller alive while rendering above it,
+            // outside the modal scroll container (including on TV WebViews).
+            var anchor = $('<div class="joi-frames-view-anchor"></div>');
+            var back = button(lang('К галерее', 'Gallery', 'До галереї', 'Galeria'), function () { showGallery(s, s.index); });
+            anchor.append(back);
+            setRoot(s, anchor, back);
+            v = s.viewer = {root: $('<div class="joi-frames-fullscreen" role="dialog" aria-modal="true"></div>'), fill:false, saved:{}, handlers:{}};
+            v.root.appendTo('body');
+            v.previous = function () { if (!alive(s)) return; if (s.index > 0) showViewer(s, s.index-1); else revealHUD(v); };
+            v.next = function () { if (!alive(s)) return; if (s.index+1 < count) showViewer(s, s.index+1); else revealHUD(v); };
+            v.back = function () { showGallery(s, s.index); };
+            v.fit = function () {
+                v.fill = !v.fill;
+                v.root.toggleClass('joi-frames-fill', v.fill);
+                v.root.find('.joi-frames-fit-button').text(v.fill ? lang('Вписать', 'Fit', 'Вписати', 'Dopasuj') : lang('Заполнить', 'Fill', 'Заповнити', 'Wypełnij'));
+                revealHUD(v);
+            };
+            v.toggleHUD = function () {
+                if (v.root.hasClass('joi-frames-hud-hidden')) revealHUD(v);
+                else { clearTimeout(v.timer); v.root.addClass('joi-frames-hud-hidden'); }
+            };
+            v.root.on('mousemove', function () { revealHUD(v); });
+            v.root.on('click', function (e) { e.stopPropagation(); v.toggleHUD(); });
+            try {
+                var active = L.Controller.enabled();
+                if (active && active.name === 'modal' && active.controller) {
+                    v.controller = active.controller;
+                    v.handlers = {left:v.previous, right:v.next, up:v.fit, down:function () { revealHUD(v); }, enter:v.toggleHUD};
+                    Object.keys(v.handlers).forEach(function (key) {
+                        v.saved[key] = v.controller[key];
+                        v.controller[key] = v.handlers[key];
+                    });
+                }
+            } catch (_) {}
+            // Some forks do not expose modal controller functions.
+            if (!v.controller) {
+                v.key = function (e) {
+                    var fn = {37:v.previous,39:v.next,38:v.fit,40:function(){revealHUD(v);},13:v.toggleHUD}[e.keyCode];
+                    if (fn && alive(s)) { e.preventDefault(); e.stopImmediatePropagation(); fn(); }
+                };
+                document.addEventListener('keydown', v.key, true);
+            }
+            if (window.MutationObserver) {
+                v.observer = new window.MutationObserver(function () {
+                    if (!alive(s)) {
+                        removeViewer(s);
+                        if (current === s) { s.closed = true; current = null; }
+                    }
+                });
+                v.observer.observe(document.body, {childList:true, subtree:true});
+            }
+        }
         var stage = $('<div class="joi-frames-stage"></div>');
         var img = $('<img alt="" draggable="false">');
         var failure = $('<div class="joi-frames-image-error"></div>').text(lang('Не удалось загрузить изображение', 'Image unavailable', 'Не вдалося завантажити зображення', 'Nie udało się wczytać obrazu')).hide();
         var fallbackTried = false;
         img.on('error', function () {
             if (!fallbackTried) { fallbackTried = true; img.attr('src', picture(s.frames[index].file_path,'w780')); }
-            else { img.hide(); failure.show(); }
+            else { img.hide(); failure.show(); revealHUD(v); }
         });
         img.attr('src', picture(s.frames[index].file_path,'original'));
         stage.append(img, failure);
-        root.append(stage);
-        var controls = $('<div class="joi-frames-controls joi-frames-view-controls"></div>');
-        function previous() { if (s.index > 0) showViewer(s, s.index-1); }
-        function next() { if (s.index+1 < count) showViewer(s, s.index+1); }
-        if (index > 0) controls.append(button('‹  ' + lang('Назад', 'Previous', 'Назад', 'Wstecz'), previous));
-        var back = button(lang('К галерее', 'Gallery', 'До галереї', 'Galeria'), function () { showGallery(s, s.index); });
-        controls.append(back);
-        if (index+1 < count) controls.append(button(lang('Далее', 'Next', 'Далі', 'Dalej') + '  ›', next));
-        root.append(controls);
-        setRoot(s, root, back);
-        // Current Lampa modal controller allows direct left/right frame navigation.
-        // In builds without a public controller object the regular selector buttons still work.
-        try {
-            var active = L.Controller.enabled();
-            if (active && active.name === 'modal' && active.controller) {
-                active.controller.left = previous;
-                active.controller.right = next;
-            }
-        } catch (_) {}
+        var heading = $('<div class="joi-frames-view-heading joi-frames-hud"></div>');
+        heading.append($('<div class="joi-frames-name"></div>').text(s.title));
+        heading.append($('<div class="joi-frames-meta"></div>').text((index+1) + ' / ' + count + ' · TMDB'));
+        var controls = $('<div class="joi-frames-view-controls joi-frames-hud"></div>');
+        controls.append(viewerButton('‹  ' + lang('Назад', 'Previous', 'Назад', 'Wstecz'), v.previous).prop('disabled', index === 0));
+        controls.append(viewerButton(lang('К галерее', 'Gallery', 'До галереї', 'Galeria'), v.back));
+        controls.append(viewerButton(v.fill ? lang('Вписать', 'Fit', 'Вписати', 'Dopasuj') : lang('Заполнить', 'Fill', 'Заповнити', 'Wypełnij'), v.fit).addClass('joi-frames-fit-button'));
+        controls.append(viewerButton(lang('Далее', 'Next', 'Далі', 'Dalej') + '  ›', v.next).prop('disabled', index+1 === count));
+        v.root.empty().append(stage, heading, controls);
+        revealHUD(v);
     }
     function load(s) {
         if (!alive(s)) return;
@@ -219,6 +291,7 @@
             toast(lang('Обнови Lampa для просмотра кадров.', 'Update Lampa to browse frames.', 'Онови Lampa.', 'Zaktualizuj Lampę.')); return;
         }
         if (current && !current.closed && alive(current)) return;
+        if (current) removeViewer(current);
         var active = L.Controller.enabled ? L.Controller.enabled() : null;
         var s = {
             movie: movie, ref: cardRef(movie, object), trigger: trigger,
@@ -253,11 +326,20 @@
             '.joi-frames-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:.5em;margin:1em 0 .3em;}',
             '.joi-frames-control{border-radius:.45em;padding:.6em 1.1em;background:rgba(255,255,255,.1);color:inherit;cursor:pointer;outline:0;text-align:center;}',
             '.joi-frames-control.focus,.joi-frames-control:hover{background:#fff;color:#111;}',
-            '.joi-frames-stage{height:64vh;display:flex;align-items:center;justify-content:center;background:#080808;border-radius:.35em;overflow:hidden;}',
-            '.joi-frames-stage img{width:100%;height:100%;object-fit:contain;}',
+            '.joi-frames-fullscreen{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483640;background:#000;color:#fff;overflow:hidden;box-sizing:border-box;}',
+            '.joi-frames-stage{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden;}',
+            '.joi-frames-stage img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;}',
+            '.joi-frames-fill .joi-frames-stage img{object-fit:cover;}',
+            '.joi-frames-view-heading{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:1em 1.4em;background:linear-gradient(rgba(0,0,0,.8),transparent);pointer-events:none;}',
+            '.joi-frames-view-controls{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:.5em;padding:1.6em 1em 1em;background:linear-gradient(transparent,rgba(0,0,0,.8));}',
+            '.joi-frames-view-button{font:inherit;font-size:.8em;color:white;background:rgba(30,30,30,.82);border:1px solid rgba(255,255,255,.35);border-radius:.5em;padding:.6em 1em;cursor:pointer;}',
+            '.joi-frames-view-button:disabled{opacity:.35;cursor:default;}',
+            '.joi-frames-view-button:focus,.joi-frames-view-button:hover{background:#fff;color:#111;outline:0;}',
+            '.joi-frames-hud{transition:opacity .2s;}',
+            '.joi-frames-hud-hidden .joi-frames-hud{opacity:0;pointer-events:none;}',
             '.joi-frames-image-error,.joi-frames-message{text-align:center;padding:1.1em;opacity:.8;}',
             '.joi-frames-page{text-align:center;margin-top:.4em;}',
-            '@media(max-width:700px){.joi-frames-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}.joi-frames-stage{height:48vh;}.joi-frames-heading{display:block;}.joi-frames-meta{margin-top:.3em;}}'
+            '@media(max-width:700px){.joi-frames-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}.joi-frames-heading{display:block;}.joi-frames-meta{margin-top:.3em;}}'
         ].join('\n');
         $('<style id="joi-frames-style"></style>').text(css).appendTo('head');
 
