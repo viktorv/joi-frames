@@ -2,7 +2,7 @@
 
 Галерея кадров и фоновых изображений для Lampa. Оценивайте визуальную атмосферу фильма, не запуская его.
 
-[English README](README.md) · [Ссылка для установки v1.0.0](https://joi-frames.vercel.app/joi-frames.js)
+[English README](README.md) · [Ссылка для установки v1.0.0](https://cdn.jsdelivr.net/gh/viktorv/joi-frames@main/joi-frames.js)
 
 ## Возможности
 
@@ -18,10 +18,12 @@
 1. Настройки → Расширения → Добавить плагин.
 2. Вставьте:
 
-   `https://joi-frames.vercel.app/joi-frames.js`
+   `https://cdn.jsdelivr.net/gh/viktorv/joi-frames@main/joi-frames.js`
 
 3. Перезапустите Lampa.
 4. Откройте карточку фильма или сериала и нажмите «Кадры».
+
+Альтернативная ссылка: `https://joi-frames.vercel.app/joi-frames.js`. Обе ссылки проверены и отдают один и тот же JS-файл.
 
 Проверено владельцем проекта в Lampa Uncensored. Совместимость с другими сборками и устройствами пока не гарантируется. Если возникла проблема, сообщите версию Lampa, устройство и название фильма.
 

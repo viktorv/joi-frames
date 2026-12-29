@@ -2,7 +2,7 @@
 
 **A movie and TV image gallery for Lampa.** Browse visual references without launching playback.
 
-[Русский README](README.ru.md) · [Install v1.0.0](https://joi-frames.vercel.app/joi-frames.js)
+[Русский README](README.ru.md) · [Install v1.0.0](https://cdn.jsdelivr.net/gh/viktorv/joi-frames@main/joi-frames.js)
 
 ## Features
 
@@ -18,12 +18,12 @@
 1. Open Lampa → Settings → Extensions → Add plugin.
 2. Enter this URL:
 
-   `https://joi-frames.vercel.app/joi-frames.js`
+   `https://cdn.jsdelivr.net/gh/viktorv/joi-frames@main/joi-frames.js`
 
 3. Restart Lampa and open a movie or series card.
 4. Choose **Frames**.
 
-The static JavaScript is also suitable for hosting on GitHub Pages from this repository's root. The URL above remains the verified installation address until Pages is enabled and checked.
+The installation link serves this repository through jsDelivr. Alternatively use the original verified URL: `https://joi-frames.vercel.app/joi-frames.js`. Both currently serve the same plugin. GitHub Pages can also serve the static file if enabled.
 
 ## Compatibility and limitations
 
