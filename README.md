@@ -2,13 +2,14 @@
 
 **A movie and TV image gallery for Lampa.** Browse visual references without launching playback.
 
-[Русский README](README.ru.md) · [Install v1.0.0](https://cdn.jsdelivr.net/gh/viktorv/joi-frames@main/joi-frames.js)
+[Русский README](README.ru.md) · [Install v1.1.1](https://cdn.jsdelivr.net/gh/viktorv/joi-frames@main/joi-frames.js)
 
 ## Features
 
 - Adds a **Frames** button to film and series detail pages.
 - Browses TMDB backdrops, prioritizing images without text.
-- Paginated thumbnails and a large image viewer with left/right remote-control navigation.
+- Paginated thumbnails and a true fullscreen image viewer with auto-hiding controls, without stretching.
+- Remote: Left/Right to browse, Up to toggle Fit/Fill (Fill may crop), OK to toggle controls, Back to return to the selected thumbnail.
 - Reuses the image metadata already provided by Lampa; requests missing images through Lampa's own TMDB integration.
 - No separate API key, account, analytics, backend or video-streaming service.
 - Russian, English, Ukrainian and Polish interface labels.
