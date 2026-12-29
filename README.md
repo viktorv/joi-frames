@@ -58,3 +58,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 Image metadata and artwork are provided by [The Movie Database](https://www.themoviedb.org/). Images remain subject to their respective rights and source terms. This repository distributes the plugin code, not film images.
 
 Joi Frames is an independent community project, not an official Lampa or TMDB product.
+
+## License
+
+The plugin code and documentation are licensed under the [MIT License](LICENSE). Third-party movie images are not covered by this license.
