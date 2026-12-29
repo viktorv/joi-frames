@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joi Frames — gallery plugin for Lampa</title>
+<style>body{font:18px/1.6 system-ui,sans-serif;background:#141618;color:#f0f0f0;max-width:680px;margin:6vh auto;padding:24px}a{color:#b4d7b1}code{display:block;font-size:.95em;word-break:break-all;border:1px solid #536051;border-radius:8px;padding:12px}button{padding:10px 16px;font:inherit;border:0;border-radius:8px;color:#141618;background:#b4d7b1;cursor:pointer}small{color:#bdbdbd}</style>
+</head>
+<body>
+<h1>Joi Frames</h1>
+<p>Browse cinematic stills and backdrops in Lampa.</p>
+<p>Add the following URL in Lampa → Settings → Extensions, then restart.</p>
+<code id="url">https://joi-frames.vercel.app/joi-frames.js</code>
+<button id="copy" type="button">Copy plugin URL</button>
+<p><a href="./joi-frames.js">View plugin source</a></p>
+<small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small>
+<script>var url=new URL('./joi-frames.js',location.href).href;document.getElementById('url').textContent=url;document.getElementById('copy').onclick=function(){var button=this;navigator.clipboard.writeText(url).then(function(){button.textContent='Copied';},function(){button.textContent='Select the URL above';});};</script>
+</body>
+</html>

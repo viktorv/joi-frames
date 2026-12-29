@@ -1,0 +1,13 @@
+{
+  "name": "joi-frames",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A standalone TMDB image gallery plugin for Lampa",
+  "scripts": {
+    "test": "node test/smoke.test.cjs"
+  },
+  "devDependencies": {
+    "jquery": "3.7.1",
+    "jsdom": "26.1.0"
+  }
+}
