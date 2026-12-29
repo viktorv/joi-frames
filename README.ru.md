@@ -52,3 +52,7 @@ npm test
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 Источник данных и изображений — [The Movie Database](https://www.themoviedb.org/). В репозитории находится только код плагина, а не сами кадры фильмов. Joi Frames — независимый проект, не официальный продукт Lampa или TMDB.
+
+## Лицензия
+
+Код и документация плагина распространяются по [лицензии MIT](LICENSE). Лицензия не распространяется на изображения фильмов из сторонних источников.
