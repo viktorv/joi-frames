@@ -1,4 +1,4 @@
-/* Joi Frames for Lampa — 1.1.0
+/* Joi Frames for Lampa — 1.1.1
  * Uses Lampa's existing TMDB integration. No separate key, analytics or accounts.
  */
 (function () {
@@ -10,6 +10,7 @@
     var $ = window.jQuery;
     var L = window.Lampa;
     var PAGE = 18;
+    var VERSION = '1.1.1';
     var cache = {};
     var cacheKeys = [];
     var current = null;
@@ -122,15 +123,22 @@
         var page = Math.max(0, Math.min(pages-1, Math.floor((index || 0)/PAGE)));
         var start = page * PAGE;
         var end = Math.min(start+PAGE, count);
-        var root = base(s, count + ' · TMDB · ' + lang('Кадры и фоновые изображения', 'Stills and backdrops', 'Кадри й фонові зображення', 'Kadry i tła'));
+        var root = base(s, count + ' · TMDB · v' + VERSION + ' · ' + lang('Кадры и фоновые изображения', 'Stills and backdrops', 'Кадри й фонові зображення', 'Kadry i tła'));
         var grid = $('<div class="joi-frames-grid"></div>');
         var focus;
         for (var i=start; i<end; i++) {
             (function (idx) {
                 var cell = $('<div class="joi-frames-thumb selector"></div>');
                 var img = $('<img alt="" draggable="false">');
-                img.on('error', function () { cell.addClass('joi-frames-broken'); });
-                img.attr('src', picture(s.frames[idx].file_path, 'w780'));
+                // Smaller thumbnails reduce memory pressure on older TV browsers.
+                // Some TMDB proxy configurations do not serve every image size.
+                var sizes = ['w300', 'w780', 'original'], attempt = 0;
+                img.on('error', function () {
+                    attempt++;
+                    if (attempt < sizes.length) img.attr('src', picture(s.frames[idx].file_path, sizes[attempt]));
+                    else { img.hide(); cell.addClass('joi-frames-broken'); }
+                });
+                img.attr('src', picture(s.frames[idx].file_path, sizes[attempt]));
                 cell.append(img);
                 cell.append($('<span class="joi-frames-thumb-index"></span>').text(String(idx+1)));
                 cell.on('hover:enter', function () { showViewer(s, idx); });
@@ -319,10 +327,10 @@
             '.joi-frames-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75em;}',
             '.joi-frames-thumb{position:relative;background:#181818;border-radius:.45em;overflow:hidden;outline:0;box-shadow:0 0 0 .12em transparent;min-width:0;cursor:pointer;}',
             '.joi-frames-thumb:before{content:"";display:block;padding-top:56.25%;}',
-            '.joi-frames-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}',
+            '.joi-frames-thumb img{position:absolute;top:0;left:0;right:0;bottom:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;}',
             '.joi-frames-thumb.focus,.joi-frames-thumb:hover{box-shadow:0 0 0 .15em #fff;}',
             '.joi-frames-thumb-index{position:absolute;right:.45em;bottom:.4em;background:rgba(0,0,0,.68);color:white;padding:.16em .4em;border-radius:.25em;font-size:.7em;}',
-            '.joi-frames-broken:after{content:"—";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}',
+            '.joi-frames-broken:after{content:"—";position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;}',
             '.joi-frames-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:.5em;margin:1em 0 .3em;}',
             '.joi-frames-control{border-radius:.45em;padding:.6em 1.1em;background:rgba(255,255,255,.1);color:inherit;cursor:pointer;outline:0;text-align:center;}',
             '.joi-frames-control.focus,.joi-frames-control:hover{background:#fff;color:#111;}',
