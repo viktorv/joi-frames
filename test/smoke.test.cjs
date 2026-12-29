@@ -13,7 +13,7 @@ var activateModal=function(){active={name:'modal',controller:{back:modal.onBack,
 window.Lampa={
  Listener:{follow:function(n,cb){event[n]=cb;}},
  Storage:{field:function(){return 'ru';},get:function(){return 'ru';}},
- TMDB:{image:function(){return pixel;},api:function(p){return 'https://api.example.test/'+p;},key:function(){return 'mock';}},
+ TMDB:{image:function(path){return pixel+'#'+path;},api:function(p){return 'https://api.example.test/'+p;},key:function(){return 'mock';}},
  Reguest:function(){this.clear=function(){};this.timeout=function(){};this.silent=function(url,success,error){requests.push({url:url,success:success,error:error});};},
  Controller:{enabled:function(){return active;},toggle:function(n){active={name:n,controller:{}};},collectionFocus:function(target){$('.focus').removeClass('focus');$(target).addClass('focus');},focus:function(target){$(target).addClass('focus');}},
  Modal:{open:function(p){modal=p;$('<div id="modal"></div>').append(p.html).appendTo('body');activateModal();},update:function(root){$('#modal').empty().append(root);activateModal();},close:function(){$('#modal').remove();}},
@@ -34,12 +34,37 @@ assert.equal($('.joi-frames-card-button').length,1);
 w.press('.joi-frames-card-button');
 assert.equal($('.joi-frames-thumb').length,18);
 assert.equal(w.requests.length,0);
+const thumb = $('.joi-frames-thumb img').first();
+assert.equal(w.getComputedStyle(thumb[0]).top,'0px');
+assert.equal(w.getComputedStyle(thumb[0]).left,'0px');
+assert.match(thumb.attr('src'),/w300/);
+thumb.trigger('error');
+assert.match(thumb.attr('src'),/w780/);
+thumb.trigger('error');
+assert.match(thumb.attr('src'),/original/);
+thumb.trigger('error');
+assert.equal(thumb.parent().hasClass('joi-frames-broken'),true);
+assert.match($('.joi-frames-meta').text(),/v1.1.1/);
 w.press('.joi-frames-thumb',3);
 assert.match($('.joi-frames-meta').text(),/4 \/ 22/);
+assert.equal($('body > .joi-frames-fullscreen').length,1);
+assert.equal(w.getComputedStyle($('.joi-frames-fullscreen')[0]).position,'fixed');
+assert.equal(w.getComputedStyle($('.joi-frames-stage img')[0]).objectFit,'contain');
+w.Lampa.Controller.enabled().controller.up();
+assert.equal(w.getComputedStyle($('.joi-frames-stage img')[0]).objectFit,'cover');
+w.Lampa.Controller.enabled().controller.enter();
+assert.equal($('.joi-frames-fullscreen').hasClass('joi-frames-hud-hidden'),true);
+w.Lampa.Controller.enabled().controller.down();
+assert.equal($('.joi-frames-fullscreen').hasClass('joi-frames-hud-hidden'),false);
 w.Lampa.Controller.enabled().controller.right();
 assert.match($('.joi-frames-meta').text(),/5 \/ 22/);
+assert.equal($('.joi-frames-fullscreen').hasClass('joi-frames-fill'),true);
+$('.joi-frames-fit-button').trigger('click');
+assert.equal($('.joi-frames-fullscreen').hasClass('joi-frames-fill'),false);
 w.Lampa.Controller.enabled().controller.back();
 assert.equal($('.joi-frames-thumb').length,18);
+assert.equal($('.joi-frames-fullscreen').length,0);
+assert.equal($('.joi-frames-thumb.focus .joi-frames-thumb-index').text(),'5');
 w.press('.joi-frames-control',0);
 assert.equal($('.joi-frames-thumb').length,4);
 w.Lampa.Controller.enabled().controller.back();
@@ -56,4 +81,4 @@ assert.equal(w.requests.length,3);
 w.Lampa.Controller.enabled().controller.back();
 w.requests[2].success({backdrops:[{file_path:'/late.jpg'}]});
 assert.equal($('#modal').length,0);
-console.log('PASS: card button, deduplication, 18-item page, viewer arrows, back, pagination, TV API fallback, retry, late-response cleanup.');
+console.log('PASS: card button, deduplication, 18-item page, legacy TV positioning, thumbnail fallback, fullscreen, fit/fill, HUD, viewer arrows, back/focus, pagination, TV API fallback, retry, late-response cleanup.');
