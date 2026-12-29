@@ -1,0 +1,60 @@
+# Joi Frames
+
+**A movie and TV image gallery for Lampa.** Browse visual references without launching playback.
+
+[Русский README](README.ru.md) · [Install v1.0.0](https://joi-frames.vercel.app/joi-frames.js)
+
+## Features
+
+- Adds a **Frames** button to film and series detail pages.
+- Browses TMDB backdrops, prioritizing images without text.
+- Paginated thumbnails and a large image viewer with left/right remote-control navigation.
+- Reuses the image metadata already provided by Lampa; requests missing images through Lampa's own TMDB integration.
+- No separate API key, account, analytics, backend or video-streaming service.
+- Russian, English, Ukrainian and Polish interface labels.
+
+## Installation
+
+1. Open Lampa → Settings → Extensions → Add plugin.
+2. Enter this URL:
+
+   `https://joi-frames.vercel.app/joi-frames.js`
+
+3. Restart Lampa and open a movie or series card.
+4. Choose **Frames**.
+
+The static JavaScript is also suitable for hosting on GitHub Pages from this repository's root. The URL above remains the verified installation address until Pages is enabled and checked.
+
+## Compatibility and limitations
+
+- Tested by the project owner in Lampa Uncensored.
+- Source compatibility verified against the Lampa Uncensored JavaScript interfaces; automated DOM smoke tests cover gallery navigation, pagination, missing-image requests and error handling.
+- Other Lampa forks, devices and older WebViews may behave differently. Reports with the app version and device are welcome.
+- TMDB backdrops may include publicity artwork, not just actual film frames. Availability depends on each title's metadata.
+- No changes are made to CUB collections, streaming sources or playback.
+
+## Local development
+
+The plugin is a standalone ES5-style JavaScript file with no build-time dependencies.
+
+```sh
+npm install
+npm test
+```
+
+The test dependencies are only for running a simulated Lampa environment. The released JS file does not use them.
+
+## Roadmap
+
+- More authorized image sources.
+- Episode-specific galleries.
+- Search by original title and year where reliable identifiers are missing.
+- Wider testing on Smart TV platforms.
+
+## Attribution
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+Image metadata and artwork are provided by [The Movie Database](https://www.themoviedb.org/). Images remain subject to their respective rights and source terms. This repository distributes the plugin code, not film images.
+
+Joi Frames is an independent community project, not an official Lampa or TMDB product.
